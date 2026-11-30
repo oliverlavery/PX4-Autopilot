@@ -2676,10 +2676,11 @@ void Commander::checkAndInformReadyForTakeoff()
 void Commander::modeManagementUpdate()
 {
 	ModeManagement::UpdateRequest mode_management_update{};
-	_mode_management.update(_vehicle_status.vehicle_type, _vehicle_status.is_vtol, isArmed(),
+	_mode_management.update(hrt_absolute_time(), _vehicle_status.vehicle_type, _vehicle_status.is_vtol, isArmed(),
 				_vehicle_status.nav_state_user_intention, mode_management_update);
 
-	if (!isArmed() && mode_management_update.change_user_intended_nav_state) {
+	if (mode_management_update.change_user_intended_nav_state
+	    && (!isArmed() || mode_management_update.allow_change_while_armed)) {
 		_user_mode_intention.change(mode_management_update.user_intended_nav_state);
 	}
 
