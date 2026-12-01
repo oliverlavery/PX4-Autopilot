@@ -99,7 +99,6 @@ public:
 		bool unresponsive_reported{false};
 		bool was_unresponsive{false};
 		uint8_t fallback_nav_state{NAV_STATE_NONE};
-		uint8_t handover_nav_state{NAV_STATE_NONE};
 		int arming_check_registration_id{-1};
 		int mode_executor_registration_id{-1};
 		bool request_offboard_setpoints{false};
