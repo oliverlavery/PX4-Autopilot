@@ -1221,6 +1221,10 @@ FixedWingModeManager::control_auto_takeoff(const hrt_abstime &now, const float c
 
 				/* Detect launch using body acceleration norm */
 				_launchDetector.update(control_interval, _body_acceleration_norm);
+
+				if (_launchDetector.getLaunchDetected() == launch_detection_status_s::STATE_FLYING) {
+					_time_launch_boost_started = now;
+				}
 			}
 
 		} else	{
@@ -1296,7 +1300,7 @@ FixedWingModeManager::control_auto_takeoff(const hrt_abstime &now, const float c
 				.height_rate = _param_fw_t_clmb_max.get(),
 				.equivalent_airspeed = takeoff_airspeed,
 				.pitch_direct = NAN,
-				.throttle_direct = NAN
+				.throttle_direct = getLaunchBoostThrottle(now)
 			};
 
 			_longitudinal_ctrl_sp_pub.publish(fw_longitudinal_control_sp);
@@ -1420,6 +1424,10 @@ FixedWingModeManager::control_auto_takeoff_no_nav(const hrt_abstime &now, const 
 			if (_control_mode.flag_armed) {
 				/* Detect launch using body acceleration norm */
 				_launchDetector.update(control_interval, _body_acceleration_norm);
+
+				if (_launchDetector.getLaunchDetected() == launch_detection_status_s::STATE_FLYING) {
+					_time_launch_boost_started = now;
+				}
 			}
 
 		} else	{
@@ -1449,7 +1457,7 @@ FixedWingModeManager::control_auto_takeoff_no_nav(const hrt_abstime &now, const 
 			.height_rate = _param_fw_t_clmb_max.get(),
 			.equivalent_airspeed = takeoff_airspeed,
 			.pitch_direct = NAN,
-			.throttle_direct = NAN
+			.throttle_direct = getLaunchBoostThrottle(now)
 		};
 
 		_longitudinal_ctrl_sp_pub.publish(fw_longitudinal_control_sp);
@@ -2478,9 +2486,21 @@ FixedWingModeManager::reset_takeoff_state()
 
 	_time_launch_detected = 0;
 
+	_time_launch_boost_started = 0;
+
 	_time_climbout_started = 0;
 
 	_takeoff_ground_alt = _current_altitude;
+}
+
+float
+FixedWingModeManager::getLaunchBoostThrottle(const hrt_abstime now) const
+{
+	if (_time_launch_boost_started > 0 && now - _time_launch_boost_started < _param_fw_laun_thr_t.get() * 1_s) {
+		return _param_fw_thr_max.get();
+	}
+
+	return NAN;
 }
 
 void

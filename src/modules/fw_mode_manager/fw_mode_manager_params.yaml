@@ -322,6 +322,20 @@ parameters:
       min: 0.0
       decimal: 1
       increment: 0.1
+    FW_LAUN_THR_T:
+      description:
+        short: Launch throttle boost duration
+        long: |-
+          Time after the launch detector reaches the flying state (after FW_LAUN_MOT_DEL) during which
+          the throttle is set directly to FW_THR_MAX, before handing it over to TECS.
+          Only active with launch detection (FW_LAUN_DETCN_ON). Set to 0 to disable.
+      type: float
+      default: 0.0
+      unit: s
+      min: 0.0
+      max: 10.0
+      decimal: 1
+      increment: 0.1
     FW_LAUN_CLR_ALT:
       description:
         short: Launch climbout clearance altitude

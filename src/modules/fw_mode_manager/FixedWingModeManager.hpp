@@ -310,6 +310,9 @@ private:
 	// [us] time stamp of (runway/catapult) launch detection
 	hrt_abstime _time_launch_detected{0};
 
+	// [us] time stamp of the launch detector reaching STATE_FLYING, start of the launch throttle boost (FW_LAUN_THR_T)
+	hrt_abstime _time_launch_boost_started{0};
+
 	// [us] time stamp of the start of the climbout, 0 while the takeoff has not started climbing yet
 	hrt_abstime _time_climbout_started{0};
 
@@ -676,6 +679,11 @@ private:
 	void reset_takeoff_state();
 	void reset_landing_state();
 
+	/**
+	 * @return FW_THR_MAX during the launch throttle boost (FW_LAUN_THR_T after reaching STATE_FLYING), NAN otherwise
+	 */
+	float getLaunchBoostThrottle(const hrt_abstime now) const;
+
 	void publishTakeoffStatus(const bool waiting_for_launch, const float clearance_altitude_amsl);
 
 	/**
@@ -900,6 +908,7 @@ private:
 		// Launch detection parameters
 		(ParamBool<px4::params::FW_LAUN_DETCN_ON>) _param_fw_laun_detcn_on,
 		(ParamFloat<px4::params::FW_LAUN_CS_LK_DY>) _param_fw_laun_cs_lk_dy,
+		(ParamFloat<px4::params::FW_LAUN_THR_T>) _param_fw_laun_thr_t,
 		(ParamFloat<px4::params::FW_LAUN_CLR_ALT>) _param_fw_laun_clr_alt,
 
 		// external parameters
